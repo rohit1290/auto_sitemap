@@ -1,13 +1,8 @@
 <?php
-$type = elgg_extract('type', $vars, 'index');
-$page = elgg_extract('page', $vars, 1);
+$type = (string) elgg_extract('type', $vars);
+$page = (int) elgg_extract('page', $vars);
 
-$schema = elgg_get_plugin_setting('schema', 'auto_sitemap');
-if ( empty( $schema )) {
-	$schema = 'sitemap_org_0_9';
-}
-
-// incluir o no los estilos
+$schema = elgg_get_plugin_setting('schema', 'auto_sitemap') ?: 'sitemaps_org_0_9';
 $flagXsl = (bool)elgg_get_plugin_setting('use_xsl', 'auto_sitemap');
 
 switch ($type) {
@@ -42,12 +37,9 @@ switch ($type) {
 		echo elgg_view('auto_sitemap/' . $schema . "/0_9_scheme", ['urls' => $urls,'flagXsl'=> $flagXsl]);
 		return true;
 	}
-	
-	
 	break;
 	
 	default:
-	
 	$urls = auto_sitemap_getEntityUrls($type, $page);
 	
 	// if this entity is not active in settings, then sitemap doesn't exist

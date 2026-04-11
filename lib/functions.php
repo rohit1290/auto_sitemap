@@ -1,41 +1,43 @@
 <?php
-
 global $relevantEntities;
 $relevantEntities = ['user', 'group'];
+
+$excluded_subtypes = [
+    'plugin',
+    '__base__',
+    'mdc_certificate',
+    'mdc_event',
+    'mdc_partner',
+    'coverletter',
+    'wizard',
+    'admin_notice',
+    'messages',
+    'widget',
+    'site_notification',
+    'elgg_upgrade',
+    'api_key',
+    'eventday',
+    'eventslot',
+    'eventregistration',
+    'eventregistrationquestion',
+    'tidypics_batch',
+    'custom_group_field',
+    'custom_profile_field',
+    'custom_profile_type',
+    'custom_profile_field_category',
+    'collaboration',
+    'folder',
+    'badge',
+    'exam',
+    'reported_content',
+    'event_calendar',
+];
 
 $entity_stats = elgg_get_entity_statistics();
 
 foreach($entity_stats['object'] as $subtype => $counter) {
-	if ($subtype != 'plugin' &&
-		$subtype != '__base__' &&
-		$subtype != 'mdc_certificate' &&
-		$subtype != 'mdc_event' &&
-		$subtype != 'mdc_partner' &&
-		$subtype != 'coverletter' &&
-		$subtype != 'wizard' &&
-		$subtype != 'admin_notice' &&
-		$subtype != 'messages' &&
-		$subtype != 'widget' &&
-		$subtype != 'site_notification' &&
-		$subtype != 'elgg_upgrade' &&
-		$subtype != 'api_key' &&
-		$subtype != 'eventday' &&
-		$subtype != 'eventslot' &&
-		$subtype != 'eventregistration' &&
-		$subtype != 'eventregistrationquestion' &&
-		$subtype != 'tidypics_batch' &&
-		$subtype != 'custom_group_field' &&
-		$subtype != 'custom_profile_field' &&
-		$subtype != 'custom_profile_type' &&
-		$subtype != 'custom_profile_field_category' &&
-		$subtype != 'collaboration' &&
-		$subtype != 'folder' &&
-		$subtype != 'badge' &&
-		$subtype != 'exam' &&
-		$subtype != 'reported_content' &&
-		$subtype != 'event_calendar'
-		) {
-			$relevantEntities[] = $subtype;
+	if(!in_array($subtype, $excluded_subtypes, true)) {
+		$relevantEntities[] = $subtype;
 	}
 }
 
