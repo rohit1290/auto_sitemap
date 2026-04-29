@@ -74,11 +74,20 @@ echo elgg_view_module('featured', elgg_echo('auto_sitemap:basic-config:title'),
 		])
 	)
 	.
+	elgg_view_field([
+		'#type' => 'checkbox',
+		'#label' => elgg_echo('auto_sitemap:manualUpdatefreq:title'),
+		'name' => 'params[local_sitemap]',
+		'value' => 0,
+		'checked' => !empty($vars['entity']->local_sitemap),
+		'class' => 'custom-toggle-switch',
+	])
+	.
 	// Allow sitemap to be saved and updated periodically
 	elgg_format_element('div', ['class' => 'mtm'],
 		elgg_view_field([
 			'#type' => 'dropdown',
-			'#label' => elgg_echo('auto_sitemap:manualUpdatefreq:title'),
+			'#label' => elgg_echo('auto_sitemap:manualUpdatefreq:freq'),
 			'#help' => elgg_echo('auto_sitemap:manualUpdatefreq:description'),
 			'class' => "elgg-input-select",
 			'id' => 'inManualSitemap',

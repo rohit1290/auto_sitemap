@@ -16,6 +16,7 @@ return [
 	'auto_sitemap:main_url:title' => 'Main URL of the site',
   'auto_sitemap:main_url:description' => 'Site URL',
   'auto_sitemap:manualUpdatefreq:title' => 'Update sitemap locally',
+  'auto_sitemap:manualUpdatefreq:freq' => 'Frequency of Update',
   'auto_sitemap:manualUpdatefreq:description' => 'Do you want to save the sitemap locally in the data folder instead of generating it in real time every time the sitemap URL is called? This will reduce the number of database queries each time a bot or crawler visits your sitemap. However, the sitemap will not be real-time and will instead be updated based on the frequency selected above.',
 
 	/* Options dropdown*/

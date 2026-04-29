@@ -7,7 +7,17 @@ class AutoSitemap {
     if ($period !== $event->getType()) {
       return;
     }
+    self::Clean();
     self::Save();
+  }
+  
+  public static function Clean() {
+    $files = glob(auto_sitemap_path().'*');
+    foreach($files as $file) {
+      if(is_file($file)) {
+        unlink($file);
+      }
+    }
   }
   
   public static function Save() {
@@ -15,20 +25,30 @@ class AutoSitemap {
     
     // Update sitemap index
     $sitemap_elements = auto_sitemap_getEntityObjUrls();
-    file_put_contents($folder."sitemapindex.json", json_encode($sitemap_elements, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    $json = json_encode($sitemap_elements, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($json !== false) {
+      file_put_contents($folder."sitemapindex.json", $json);
+    }
     
     foreach ($sitemap_elements as $key => $value) {
       $entities = "";
+      $json = "";
       $type = $value['entity'];
       $page = $value['page'];
       if($type == "custom") {
         // Update Custom
         $entities = auto_sitemap_getCustomUrls();
-        file_put_contents($folder."custom.json", json_encode($entities, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        $json = json_encode($entities, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if ($json !== false) {
+          file_put_contents($folder."custom.json", $json);
+        }
       } else {
         // Update Entity
         $entities = auto_sitemap_getEntityUrls($type, $page);
-        file_put_contents($folder."sitemap_{$type}_{$page}.json", json_encode($entities, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        $json = json_encode($entities, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if ($json !== false) {
+          file_put_contents($folder."sitemap_{$type}_{$page}.json", $json);
+        }
       }
     }
     return;

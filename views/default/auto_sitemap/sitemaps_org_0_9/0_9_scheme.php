@@ -1,10 +1,10 @@
 <?php
 header ("Content-Type:text/xml");
-$dynamic = elgg_get_plugin_setting('manual_update_freq','auto_sitemap') == 'disabled';
+$local_sitemap = (bool)elgg_get_plugin_setting('local_sitemap','auto_sitemap');
 
 switch ($vars['pagetype']) {
 	case 'custom':
-		$entities = $dynamic ? auto_sitemap_getCustomUrls() : auto_sitemap_getCustomJsonFile();
+		$entities = $local_sitemap ? auto_sitemap_getCustomJsonFile() : auto_sitemap_getCustomUrls();
 		break;
 	
 	default:
@@ -13,7 +13,7 @@ switch ($vars['pagetype']) {
 		} else {
 			$type = $vars['type'];
 			$page = $vars['page'];
-			$entities = $dynamic ? auto_sitemap_getEntityUrls($type, $page) : auto_sitemap_getEntityJsonFile($type, $page);
+			$entities = $local_sitemap ? auto_sitemap_getEntityJsonFile($type, $page) : auto_sitemap_getEntityUrls($type, $page);
 		}
 		break;
 }
