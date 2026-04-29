@@ -9,7 +9,6 @@ return [
 	'settings' => [
 		'schema' => 'sitemaps_org_0_9',
 		'max_urls' => 5000,
-		'local_sitemap' => false,
 		'manual_update_freq' => 'disabled',
 	],
 	'routes' => [

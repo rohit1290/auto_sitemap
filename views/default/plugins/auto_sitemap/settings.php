@@ -78,7 +78,7 @@ echo elgg_view_module('featured', elgg_echo('auto_sitemap:basic-config:title'),
 		'#type' => 'checkbox',
 		'#label' => elgg_echo('auto_sitemap:manualUpdatefreq:title'),
 		'name' => 'params[local_sitemap]',
-		'value' => 0,
+		'value' => 1,
 		'checked' => !empty($vars['entity']->local_sitemap),
 		'class' => 'custom-toggle-switch',
 	])
