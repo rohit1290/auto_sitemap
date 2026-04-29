@@ -17,8 +17,8 @@ class AutoSitemap {
     $sitemap_elements = auto_sitemap_getEntityObjUrls();
     file_put_contents($folder."sitemapindex.json", json_encode($sitemap_elements, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     
-    $entities = "";
     foreach ($sitemap_elements as $key => $value) {
+      $entities = "";
       $type = $value['entity'];
       $page = $value['page'];
       if($type == "custom") {
