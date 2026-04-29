@@ -11,6 +11,13 @@ $optionsChangefreq = [
 		'never' => elgg_echo('auto_sitemap:updatefreq:never')
 ];
 
+$optionsUpdatefreq = [
+		'disabled' => elgg_echo('auto_sitemap:updatefreq:disabled'),
+		'daily' => elgg_echo('auto_sitemap:updatefreq:daily'),
+		'weekly' => elgg_echo('auto_sitemap:updatefreq:weekly'),
+		'monthly' => elgg_echo('auto_sitemap:updatefreq:monthly'),
+];
+
 $optionsPriority = [
 		'none' => elgg_echo('auto_sitemap:priority:none'),
 		'0.0' => '0.0',
@@ -25,11 +32,6 @@ $optionsPriority = [
 		'0.9' => '0.9',
 		'1.0' => '1.0'
 ];
-
-$max_urls = $vars['entity']->max_urls;
-if (!is_numeric($max_urls) || $max_urls < 1) {
-    $max_urls = 5000;
-}
 
 /*************************************************************************/
 
@@ -61,13 +63,28 @@ echo elgg_view_module('featured', elgg_echo('auto_sitemap:basic-config:title'),
 	// Max number of URLs in each sitemap
 	elgg_format_element('div', ['class' => 'mtm'],
 		elgg_view_field([
-			'#type' => 'text',
+			'#type' => 'number',
 			'#label' => elgg_echo('auto_sitemap:max_urls:title'),
 			'#help' => elgg_echo('auto_sitemap:max_urls:description'),
 			'class' => "elgg-input-text",
 			'id' => 'inMaxUrls',
+			'min' => 1,
 			'name' => 'params[max_urls]',
-			'value' => $max_urls,
+			'value' => $vars['entity']->max_urls,
+		])
+	)
+	.
+	// Allow sitemap to be saved and updated periodically
+	elgg_format_element('div', ['class' => 'mtm'],
+		elgg_view_field([
+			'#type' => 'dropdown',
+			'#label' => elgg_echo('auto_sitemap:manualUpdatefreq:title'),
+			'#help' => elgg_echo('auto_sitemap:manualUpdatefreq:description'),
+			'class' => "elgg-input-select",
+			'id' => 'inManualSitemap',
+			'name' => 'params[manual_update_freq]',
+			'options_values' => $optionsUpdatefreq,
+			'value' => $vars['entity']->manual_update_freq,
 		])
 	)
 );

@@ -11,12 +11,12 @@ return [
 	'auto_sitemap:basic-config:title' => 'Basic configuration',
 	'auto_sitemap:max_urls:title' => 'Max number of URLs in each sitemap',
 	'auto_sitemap:max_urls:description' => 'Google recommends to keep in the sitemap only latest URLs . This will save you a lot of traffic and your old urls will remain indexed in the search engines ',
-	'auto_sitemap:use_xsl:title' => 'Use stylesheet in the sitemap?',
-	'auto_sitemap:use_xsl:description' => 'If enabled, you will be able to navigate between different sitemaps via links as in a html document, and will not affect the way that search engines treat your sitemap. Disble it only if you have some kind of problem to see the sitemap',
 	'auto_sitemap:schema:title' => 'Scheme of the sitemap',
 	'auto_sitemap:schema:description' => 'For the time being there is only implemented version 0.9 of sitemaps.org.',
 	'auto_sitemap:main_url:title' => 'Main URL of the site',
   'auto_sitemap:main_url:description' => 'Site URL',
+  'auto_sitemap:manualUpdatefreq:title' => 'Update sitemap locally',
+  'auto_sitemap:manualUpdatefreq:description' => 'Do you want to save the sitemap locally in the data folder instead of generating it in real time every time the sitemap URL is called? This will reduce the number of database queries each time a bot or crawler visits your sitemap. However, the sitemap will not be real-time and will instead be updated based on the frequency selected above.',
 
 	/* Options dropdown*/
 	'auto_sitemap:updatefreq:disabled' => 'disabled (Skip this value)',
