@@ -1,9 +1,15 @@
 <?php
-set_time_limit(0);
-ini_set('memory_limit', '512M');
-ini_set('max_input_time', 0);
-echo "AutoSitemap update started\n<br>" . PHP_EOL;
-\AutoSitemap::Clean();
-\AutoSitemap::Save();
-echo "AutoSitemap update ended\n<br>" . PHP_EOL;
-?>
+
+if (elgg_get_plugin_setting('local_sitemap', 'auto_sitemap')) {
+	$content = elgg_view_form('auto_sitemap/update');
+} else {
+	$content = elgg_format_element('p', [], elgg_echo('auto_sitemap:refresh:disabled'));
+	$content .= elgg_view('output/url', [
+		'href' => 'admin/plugin_settings/auto_sitemap',
+		'text' => elgg_echo('auto_sitemap:refresh:settings'),
+	]);
+}
+
+echo elgg_view_page(elgg_echo('auto_sitemap:refresh'), [
+	'content' => $content,
+]);

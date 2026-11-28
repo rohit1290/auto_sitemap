@@ -1,14 +1,15 @@
 {
-	"name": "auto_sitemap",
+	"name": "rohit1290/auto_sitemap",
 	"description": "Create a dynamic sitemap.xml file based on elgg public entities",
 	"type": "elgg-plugin",
 	"keywords": ["elgg", "plugin", "tools"],
-	"license": "GPL-2.0",
+	"license": "GPL-2.0-only",
 	"support": {
 		"source": "https://github.com/rohit1290/auto_sitemap",
 		"issues": "https://github.com/rohit1290/auto_sitemap/issues"
 	},
-	"conflict": {
-		"elgg/elgg": "<6.0"
+	"require": {
+		"elgg/elgg": "^7.0",
+		"ext-xmlwriter": "*"
 	}
 }

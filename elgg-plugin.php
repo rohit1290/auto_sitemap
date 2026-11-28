@@ -1,38 +1,41 @@
 <?php
-require_once __DIR__ . '/lib/functions.php';
 
 return [
 	'plugin' => [
 		'name' => 'Auto Sitemap',
-    'version' => '7.1',
+		'version' => '7.2',
 	],
 	'settings' => [
-		'schema' => 'sitemaps_org_0_9',
 		'max_urls' => 5000,
+		'local_sitemap' => 0,
 		'manual_update_freq' => 'disabled',
 	],
 	'routes' => [
 		'collection:object:auto_sitemap' => [
 			'path' => 'auto_sitemap/{type}/{page}',
-			'resource' => 'auto_sitemap/view',
+			'controller' => 'AutoSitemap::view',
+			'requirements' => [
+				'type' => '[A-Za-z0-9_-]+',
+				'page' => '[1-9][0-9]*',
+			],
 		],
 		'update:object:auto_sitemap' => [
 			'path' => 'auto_sitemap/update',
 			'resource' => 'auto_sitemap/update',
+			'middleware' => [\Elgg\Router\Middleware\AdminGatekeeper::class],
 		],
 		'auto_sitemap:object:xmlview' => [
 			'path' => 'sitemap.xml',
-			'resource' => 'auto_sitemap/view',
-			'defaults' => [
-				'type' => 'index',
-				'page' => 1,
-			],
+			'controller' => 'AutoSitemap::view',
 		],
+	],
+	'actions' => [
+		'auto_sitemap/update' => ['access' => 'admin'],
 	],
 	'events' => [
 		'cron' => [
 			'all' => [
-				'AutoSitemap::Update' => [],
+				'AutoSitemap::update' => [],
 			],
 		],
 	],

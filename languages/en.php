@@ -1,5 +1,11 @@
 <?php
 return [
+	'auto_sitemap:refresh:disabled' => 'Your sitemap is generated on each request. To refresh a saved copy manually, enable local sitemap storage in the plugin settings and save your changes.',
+	'auto_sitemap:refresh:settings' => 'Open Auto Sitemap settings',
+	'auto_sitemap:refresh:description' => 'Rebuild the saved sitemap using your current settings and public content.',
+	'auto_sitemap:refresh' => 'Refresh sitemap',
+	'auto_sitemap:refresh:success' => 'Sitemap refreshed.',
+	'auto_sitemap:refresh:error' => 'Could not write the saved sitemap. Check the Elgg server log for details.',
   'auto_sitemap:sitemap' => 'Sitemap',
 	'auto_sitemap:sitemap-learn-more' => 'If you want to learn more about sitemaps visit: ',
 
@@ -10,9 +16,7 @@ return [
 
 	'auto_sitemap:basic-config:title' => 'Basic configuration',
 	'auto_sitemap:max_urls:title' => 'Max number of URLs in each sitemap',
-	'auto_sitemap:max_urls:description' => 'Google recommends to keep in the sitemap only latest URLs . This will save you a lot of traffic and your old urls will remain indexed in the search engines ',
-	'auto_sitemap:schema:title' => 'Scheme of the sitemap',
-	'auto_sitemap:schema:description' => 'For the time being there is only implemented version 0.9 of sitemaps.org.',
+	'auto_sitemap:max_urls:description' => 'Enter a limit from 1 to 50,000 URLs per sitemap.',
 	'auto_sitemap:main_url:title' => 'Main URL of the site',
   'auto_sitemap:main_url:description' => 'Site URL',
   'auto_sitemap:manualUpdatefreq:title' => 'Update sitemap locally',

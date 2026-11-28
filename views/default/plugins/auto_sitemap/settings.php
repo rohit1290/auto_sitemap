@@ -44,22 +44,6 @@ echo elgg_format_element('br');
 
 /********** BASIC SECTION START *********/
 echo elgg_view_module('featured', elgg_echo('auto_sitemap:basic-config:title'),
-	// Scheme of the sitemap
-	elgg_format_element('div', ['class' => 'mtm'],
-		elgg_view_field([
-			'#type' => 'dropdown',
-			'#label' => elgg_echo('auto_sitemap:schema:title'),
-			'#help' => elgg_echo('auto_sitemap:schema:description'),
-			'class' => "elgg-input-select",
-	    'id' => 'slScheme',
-	    'name' => 'params[schema]',
-	    'options_values' => [
-					'sitemaps_org_0_9' => 'Sitemaps Protocol 0.9'
-			],
-	    'value' => $vars['entity']->schema,
-		])
-	)
-	.
 	// Max number of URLs in each sitemap
 	elgg_format_element('div', ['class' => 'mtm'],
 		elgg_view_field([
@@ -69,6 +53,7 @@ echo elgg_view_module('featured', elgg_echo('auto_sitemap:basic-config:title'),
 			'class' => "elgg-input-text",
 			'id' => 'inMaxUrls',
 			'min' => 1,
+			'max' => 50000,
 			'name' => 'params[max_urls]',
 			'value' => $vars['entity']->max_urls,
 		])
@@ -137,9 +122,9 @@ echo elgg_view_module('featured', elgg_echo('auto_sitemap:main_url:title'),
 /********** MAIN URL SECTION END *********/
 
 /********** ENTITY URL SECTION START *********/
-global $relevantEntities;
+
 $entityBody = "";
-foreach ($relevantEntities as $relevantEntity) {
+foreach (AutoSitemap::entityTypes() as $relevantEntity) {
   $entityChangefreq = $relevantEntity . '_changefreq';
   $entityPriority = $relevantEntity . '_priority';
   $entityActive = $relevantEntity . '_url';
@@ -174,20 +159,17 @@ echo elgg_view_module('info', elgg_echo('auto_sitemap:entity-urls:title'), $enti
 /********** ENTITY URL SECTION END *********/
 
 /********** CUSTOM URL SECTION START *********/
-$frequencies = ['always' , 'hourly' , 'daily' ,'weekly' , 'monthly', 'yearly', 'never'];
+
 $frequencyBody = "";
-foreach ($frequencies as $frequency) {
+foreach (AutoSitemap::frequencies() as $frequency) {
 	
 	$frequencyUrl = $frequency . '_url';
-	$frequencyChangefreq = $frequency . '_changefreq';
 	$frequencyPriority = $frequency . '_priority';
-	$frequencyActive = $frequency . '_url';
 
 	$frequencyBody .= elgg_view_module('featured', elgg_echo('auto_sitemap:module:header:changefreq') . ' ' . elgg_echo('auto_sitemap:updatefreq:' . $frequency),
 		elgg_view_field([
 			'#type' => 'plaintext',
 			'#label' => elgg_echo('auto_sitemap:changefreq_url:description'),
-			'id'=>'inAlwaysUrl',
 			'name'=>'params[' . $frequencyUrl . ']',
 			'value'=>$vars["entity"]->$frequencyUrl
 		]) .
@@ -203,4 +185,7 @@ foreach ($frequencies as $frequency) {
 echo elgg_view_module('info', elgg_echo('auto_sitemap:custom-urls:title'), $frequencyBody);
 /********** CUSTOM URL SECTION END *********/
 
-?>
+echo elgg_view('output/url', [
+	'href' => elgg_generate_url('update:object:auto_sitemap'),
+	'text' => elgg_echo('auto_sitemap:refresh'),
+]);

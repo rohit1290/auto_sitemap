@@ -1,20 +1,9 @@
-DESCRIPTION
-===========
+# Auto Sitemap
 
-Adds a dynamic or static sitemap.xml file to your site for SEO purposes.
+Auto Sitemap provides an XML sitemap index at `/sitemap.xml` for Elgg 7. It lists enabled public entity collections and custom URLs. Existing sitemap page URLs use `/auto_sitemap/{type}/{page}`.
 
-Users now have both options:
-- The sitemap can be generated on each request (this provides real-time entities).
-- The sitemap can be stored as a physical file (this will be updated at a defined frequency selected by the user).
+1. Enable Auto Sitemap in Elgg and open its plugin settings.
+2. Select the entity collections to include and enter any custom URLs.
+3. Submit your site's `/sitemap.xml` URL to search engines.
 
-The sitemap is split into multiple sub-sitemaps, which are indexed in a sitemap index file. This allows for lightweight and efficient crawling. Each entity type is placed in its own sitemap to avoid overloading a single file.
-
-Additionally, you can manually specify custom URLs for your website.
-
-INSTALL
-===========
-
-- Unzip the code into your mod directory.
-- Enable the plugin from the admin panel.
-- Configure the sitemap settings (if a blank sitemap is displayed, flush the cache).
-- Submit http://YOURSITE/sitemap.xml to search engines.
+By default the sitemap is generated on request. To serve a saved snapshot, enable local sitemap storage and choose a daily, weekly, or monthly Elgg cron interval. Save your settings and use **Refresh sitemap** to generate the first snapshot or apply changes immediately. Pages are generated on request until a snapshot is available. Saved URLs reflect entity visibility at the time of refresh.
