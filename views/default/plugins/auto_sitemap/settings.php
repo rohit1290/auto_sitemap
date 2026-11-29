@@ -12,7 +12,7 @@ $optionsChangefreq = [
 ];
 
 $optionsUpdatefreq = [
-		'disabled' => elgg_echo('auto_sitemap:updatefreq:disabled'),
+		'disabled' => elgg_echo('auto_sitemap:manualUpdatefreq:disabled'),
 		'daily' => elgg_echo('auto_sitemap:updatefreq:daily'),
 		'weekly' => elgg_echo('auto_sitemap:updatefreq:weekly'),
 		'monthly' => elgg_echo('auto_sitemap:updatefreq:monthly'),
@@ -35,10 +35,11 @@ $optionsPriority = [
 
 /*************************************************************************/
 
-echo elgg_format_element('h4', [], elgg_echo('auto_sitemap:sitemap-learn-more') . elgg_format_element('a', [
-	'href' => 'http://www.sitemaps.org/protocol.html',
-	'target' => '_blank',
-], 'www.sitemaps.org'));
+$protocolLink = elgg_view('output/url', [
+	'href' => 'https://www.sitemaps.org/protocol.html',
+	'text' => elgg_echo('auto_sitemap:sitemap-learn-more:link'),
+]);
+echo elgg_format_element('h4', [], elgg_echo('auto_sitemap:sitemap-learn-more', [$protocolLink]));
 
 echo elgg_format_element('br');
 
@@ -128,12 +129,17 @@ foreach (AutoSitemap::entityTypes() as $relevantEntity) {
   $entityChangefreq = $relevantEntity . '_changefreq';
   $entityPriority = $relevantEntity . '_priority';
   $entityActive = $relevantEntity . '_url';
-	$entityName = (elgg_echo('collection:object:' . $relevantEntity) != 'collection:object:' . $relevantEntity) ? elgg_echo('collection:object:' . $relevantEntity) : ucfirst($relevantEntity);
+	$entityType = in_array($relevantEntity, ['user', 'group'], true) ? $relevantEntity : 'object';
+	$entityKey = "collection:{$entityType}:{$relevantEntity}";
+	$entityName = elgg_echo($entityKey);
+	if ($entityName === $entityKey) {
+		$entityName = ucfirst($relevantEntity);
+	}
 
 	$entityBody .= elgg_view_module('featured', $entityName,
 		elgg_view_field([
 			'#type' => 'checkbox',
-			'#label' => elgg_echo('auto_sitemap:module:active:entity', [elgg_echo('collection:object:' . $relevantEntity)]),
+			'#label' => elgg_echo('auto_sitemap:module:active:entity', [$entityName]),
 			'name' => 'params[' . $entityActive . ']',
 			'value' => 1,
 			'checked' => !empty($vars['entity']->$entityActive),
@@ -166,7 +172,7 @@ foreach (AutoSitemap::frequencies() as $frequency) {
 	$frequencyUrl = $frequency . '_url';
 	$frequencyPriority = $frequency . '_priority';
 
-	$frequencyBody .= elgg_view_module('featured', elgg_echo('auto_sitemap:module:header:changefreq') . ' ' . elgg_echo('auto_sitemap:updatefreq:' . $frequency),
+	$frequencyBody .= elgg_view_module('featured', elgg_echo('auto_sitemap:module:header:changefreq', [$optionsChangefreq[$frequency]]),
 		elgg_view_field([
 			'#type' => 'plaintext',
 			'#label' => elgg_echo('auto_sitemap:changefreq_url:description'),

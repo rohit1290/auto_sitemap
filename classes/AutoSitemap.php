@@ -188,7 +188,7 @@ class AutoSitemap {
 	public static function save(): bool {
 		$path = self::cachePath();
 		if ((!is_dir($path) && !@mkdir($path, 0750, true) && !is_dir($path)) || !($lock = @fopen($path . 'refresh.lock', 'c') ?: @fopen($path . 'refresh.lock', 'r'))) {
-			elgg_log('Auto Sitemap could not open its cache directory or refresh lock.', LogLevel::ERROR);
+			elgg_log(elgg_echo('auto_sitemap:log:cache', [], 'en'), LogLevel::ERROR);
 			return false;
 		}
 		$snapshot = 'snapshot-' . bin2hex(random_bytes(8));
@@ -197,11 +197,11 @@ class AutoSitemap {
 		$published = false;
 		try {
 			if (!flock($lock, LOCK_EX | LOCK_NB)) {
-				elgg_log('Auto Sitemap could not acquire the refresh lock.', LogLevel::ERROR);
+				elgg_log(elgg_echo('auto_sitemap:log:lock', [], 'en'), LogLevel::ERROR);
 				return false;
 			}
 			if (!@mkdir($directory, 0770)) {
-				elgg_log('Auto Sitemap could not create the snapshot directory.', LogLevel::ERROR);
+				elgg_log(elgg_echo('auto_sitemap:log:directory', [], 'en'), LogLevel::ERROR);
 				return false;
 			}
 			$generated = elgg_call(ELGG_ENFORCE_ACCESS, static function () use ($directory) {
@@ -220,7 +220,7 @@ class AutoSitemap {
 				return self::writeXml("{$directory}/index-1.xml", self::xml($index, true));
 			});
 			if (!$generated || @file_put_contents($pointer, $snapshot) !== strlen($snapshot) || !@rename($pointer, $path . 'current-snapshot')) {
-				elgg_log('Auto Sitemap could not generate or publish the snapshot.', LogLevel::ERROR);
+				elgg_log(elgg_echo('auto_sitemap:log:publish', [], 'en'), LogLevel::ERROR);
 				return false;
 			}
 			$published = true;
