@@ -11,6 +11,7 @@ return [
 	'auto_sitemap:log:cache' => 'Auto Sitemap could not open the cache directory or refresh lock.',
 	'auto_sitemap:log:lock' => 'Auto Sitemap could not acquire the refresh lock.',
 	'auto_sitemap:log:directory' => 'Auto Sitemap could not create the snapshot directory.',
+	'auto_sitemap:log:cron' => 'Auto Sitemap scheduled refresh failed (%s).',
 	'auto_sitemap:log:publish' => 'Auto Sitemap could not generate or publish the snapshot.',
 
 	'auto_sitemap:sitemap-learn-more' => 'Learn more about sitemaps at %s.',

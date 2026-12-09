@@ -67,16 +67,33 @@ class AutoSitemap {
 		return $urls;
 	}
 
-	private static function entityUrls(string $type, int $page): array {
-		$options = self::entityOptions($type) + [
+	private static function entityPageOptions(string $type, int $page): array {
+		return self::entityOptions($type) + [
 			'limit' => self::pageSize(),
 			'offset' => self::pageSize() * ($page - 1),
 			'order_by' => 'e.time_updated DESC, e.guid DESC',
 		];
+	}
+
+	private static function entityUrls(string $type, int $page, ?array $guids = null): array {
+		$options = self::entityPageOptions($type, $page);
+		if ($guids !== null) {
+			if (!$guids) {
+				return [];
+			}
+			$options['guids'] = $guids;
+			$options['offset'] = 0;
+			$options['limit'] = count($guids);
+		}
 		$changefreq = self::setting("{$type}_changefreq");
 		$priority = self::setting("{$type}_priority");
+		$entities = elgg_get_entities($options);
+		$containers = self::publicContainers($entities);
 		$urls = [];
-		foreach (elgg_get_entities($options) as $entity) {
+		foreach ($entities as $entity) {
+			if (!self::isPublicEntity($entity, $containers)) {
+				continue;
+			}
 			$url = $entity->getURL();
 			if ($url) {
 				$urls[] = ['loc' => $url, 'lastmod' => $entity->getTimeUpdated(), 'changefreq' => $changefreq, 'priority' => $priority];
@@ -85,9 +102,63 @@ class AutoSitemap {
 		return $urls;
 	}
 
+	private static function publicContainers(array $entities): array {
+		$containers = [];
+		while ($entities) {
+			$pending = [];
+			foreach ($entities as $entity) {
+				$guid = $entity->getContainerGUID();
+				if ($guid && $guid !== $entity->guid && !array_key_exists($guid, $containers)) {
+					$containers[$guid] = null;
+					$pending[] = $guid;
+				}
+			}
+
+			// Fetch each distinct parent once. A missing row is treated as inaccessible.
+			$entities = [];
+			foreach (array_chunk($pending, 1000) as $guids) {
+				$parents = elgg_get_entities([
+					'guids' => $guids,
+					'access_id' => ACCESS_PUBLIC,
+					'limit' => count($guids),
+				]);
+				foreach ($parents as $parent) {
+					$containers[$parent->guid] = $parent;
+					$entities[] = $parent;
+				}
+			}
+		}
+
+		return $containers;
+	}
+
+	private static function isPublicEntity(\ElggEntity $entity, array $containers): bool {
+		$seen = [];
+		$target = $entity->guid;
+		do {
+			if ((int) $entity->access_id !== ACCESS_PUBLIC || !$entity->isEnabled() || $entity->isDeleted() ||
+				($entity instanceof \ElggUser && $entity->isBanned()) ||
+				($entity->guid !== $target && $entity instanceof \ElggGroup &&
+					$entity->getContentAccessMode() === \ElggGroup::CONTENT_ACCESS_MODE_MEMBERS_ONLY)) {
+				return false;
+			}
+			$container = $entity->getContainerGUID();
+			// Elgg uses self-containment for some top-level entities.
+			if (!$container || $container === $entity->guid) {
+				return true;
+			}
+			$seen[$entity->guid] = true;
+			$entity = isset($seen[$container]) ? null : ($containers[$container] ?? null);
+		} while ($entity);
+		return false;
+	}
+
 	private static function index(array $custom): iterable {
 		for ($page = 1; $page <= ceil(count($custom) / self::pageSize()); $page++) {
 			yield ['type' => 'custom', 'page' => $page];
+		}
+		if (elgg_get_config('walled_garden')) {
+			return;
 		}
 		foreach (self::entityTypes() as $type) {
 			if (!self::setting("{$type}_url")) {
@@ -134,20 +205,30 @@ class AutoSitemap {
 			throw new PageNotFoundException();
 		}
 
-		$content = self::readSnapshot($type, $page);
-		$content ??= elgg_call(ELGG_ENFORCE_ACCESS, static function () use ($type, $page) {
+		$content = elgg_call(ELGG_ENFORCE_ACCESS | ELGG_HIDE_DISABLED_ENTITIES | ELGG_HIDE_DELETED_ENTITIES, static function () use ($type, $page) {
 			if ($type === 'index') {
-				return self::xml(self::index(self::customUrls()), true);
+				return !elgg_get_config('walled_garden') && ($snapshot = self::readSnapshot('index-1.xml')) !== null
+					? $snapshot
+					: self::xml(self::index(self::customUrls()), true);
 			}
 			if ($type === 'custom') {
+				$snapshot = self::readSnapshot("custom-{$page}.xml");
+				if ($snapshot !== null) {
+					return $snapshot;
+				}
 				$urls = array_slice(self::customUrls(), self::pageSize() * ($page - 1), self::pageSize());
 				if ($page > 1 && !$urls) {
 					throw new PageNotFoundException();
 				}
 				return self::xml($urls);
 			}
-			if (!self::setting("{$type}_url") || !in_array($type, self::entityTypes(), true)) {
+			if (elgg_get_config('walled_garden') || !self::setting("{$type}_url") || !in_array($type, self::entityTypes(), true)) {
 				throw new PageNotFoundException();
+			}
+			$cached = self::readSnapshot("{$type}-{$page}.json");
+			$guids = $cached === null ? null : json_decode($cached, true);
+			if (is_array($guids) && array_is_list($guids)) {
+				return self::xml(self::entityUrls($type, $page, $guids));
 			}
 			if (elgg_count_entities(self::entityOptions($type)) <= self::pageSize() * ($page - 1)) {
 				throw new PageNotFoundException();
@@ -163,11 +244,8 @@ class AutoSitemap {
 		return elgg_get_data_path() . 'auto_sitemap/';
 	}
 
-	private static function readSnapshot(string $type, int $page): ?string {
-		if (!self::setting('local_sitemap') || !preg_match('/^[A-Za-z0-9_-]+$/D', $type)) {
-			return null;
-		}
-		if (!in_array($type, ['index', 'custom'], true) && !self::setting("{$type}_url")) {
+	private static function readSnapshot(string $filename): ?string {
+		if (!self::setting('local_sitemap')) {
 			return null;
 		}
 		$path = self::cachePath();
@@ -175,13 +253,18 @@ class AutoSitemap {
 		if ($snapshot === false || !preg_match('/^snapshot-[a-f0-9]{16}$/D', $snapshot)) {
 			return null;
 		}
-		$content = @file_get_contents("{$path}{$snapshot}/{$type}-{$page}.xml");
+		$content = @file_get_contents("{$path}{$snapshot}/{$filename}");
 		return $content === false ? null : $content;
 	}
 
 	public static function update(\Elgg\Event $event): void {
-		if (self::setting('local_sitemap') && self::setting('manual_update_freq') === $event->getType()) {
+		if (!self::setting('local_sitemap') || self::setting('manual_update_freq') !== $event->getType()) {
+			return;
+		}
+		try {
 			self::save();
+		} catch (\Throwable $exception) {
+			elgg_log(elgg_echo('auto_sitemap:log:cron', [$exception->getMessage()], 'en'), LogLevel::ERROR);
 		}
 	}
 
@@ -204,20 +287,31 @@ class AutoSitemap {
 				elgg_log(elgg_echo('auto_sitemap:log:directory', [], 'en'), LogLevel::ERROR);
 				return false;
 			}
-			$generated = elgg_call(ELGG_ENFORCE_ACCESS, static function () use ($directory) {
+			$generated = elgg_call(ELGG_ENFORCE_ACCESS | ELGG_HIDE_DISABLED_ENTITIES | ELGG_HIDE_DELETED_ENTITIES, static function () use ($directory) {
 				$custom = self::customUrls();
 				$index = [];
 				foreach (self::index($custom) as $entry) {
 					['type' => $type, 'page' => $page] = $entry;
-					$urls = $type === 'custom'
-						? array_slice($custom, self::pageSize() * ($page - 1), self::pageSize())
-						: self::entityUrls($type, $page);
-					if (!self::writeXml("{$directory}/{$type}-{$page}.xml", self::xml($urls))) {
+					if ($type === 'custom') {
+						$urls = array_slice($custom, self::pageSize() * ($page - 1), self::pageSize());
+						$filename = "custom-{$page}.xml";
+						$content = self::xml($urls);
+					} else {
+						$guids = elgg_get_entities(self::entityPageOptions($type, $page) + [
+							'callback' => static fn ($row): int => (int) $row->guid,
+						]);
+						if (!$guids) {
+							continue;
+						}
+						$filename = "{$type}-{$page}.json";
+						$content = json_encode($guids, JSON_THROW_ON_ERROR);
+					}
+					if (!self::writeSnapshotFile("{$directory}/{$filename}", $content)) {
 						return false;
 					}
 					$index[] = $entry;
 				}
-				return self::writeXml("{$directory}/index-1.xml", self::xml($index, true));
+				return self::writeSnapshotFile("{$directory}/index-1.xml", self::xml($index, true));
 			});
 			if (!$generated || @file_put_contents($pointer, $snapshot) !== strlen($snapshot) || !@rename($pointer, $path . 'current-snapshot')) {
 				elgg_log(elgg_echo('auto_sitemap:log:publish', [], 'en'), LogLevel::ERROR);
@@ -241,12 +335,12 @@ class AutoSitemap {
 		}
 	}
 
-	private static function writeXml(string $path, string $xml): bool {
-		return @file_put_contents($path, $xml) === strlen($xml);
+	private static function writeSnapshotFile(string $path, string $content): bool {
+		return @file_put_contents($path, $content) === strlen($content);
 	}
 
 	private static function removeSnapshot(string $directory): void {
-		foreach (glob($directory . '/*.xml') ?: [] as $file) {
+		foreach (glob($directory . '/*.{xml,json}', GLOB_BRACE) ?: [] as $file) {
 			@unlink($file);
 		}
 		@rmdir($directory);
